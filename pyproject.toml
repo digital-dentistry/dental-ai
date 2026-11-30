@@ -25,12 +25,15 @@ dev = ["pytest"]
 debug = ["opencv-python"]
 # dental_ai ddh-fetch (DentalDataHub 데이터셋 릴리스를 S3에서 받는다)
 ddh = ["boto3"]
+# dental_ai.tracking (MLflow 실험 기록).  서버와 같은 버전을 깐다: pip install "mlflow-skinny==3.15.0"
+mlflow = ["mlflow-skinny>=3.15"]
 
 [tool.setuptools.packages.find]
 # 소스는 dental_ai/src/dental_ai/ 에 둔다 (src 레이아웃).
 #   dental_ai.dataset  — PyTorch Dataset / DataLoader
 #   dental_ai.loss     — loss 함수
 #   dental_ai.network  — 핵심 network
+#   dental_ai.tracking — 실험 기록 (MLflow)
 where = ["dental_ai/src"]
 # "dental_ai"만 적으면 하위 패키지(dental_ai.dataset, dental_ai.loss, dental_ai.network)가
 # 전부 빠진 채로 빌드된다 — find는 이 include 패턴에 정확히 일치하는 이름만 남긴다.

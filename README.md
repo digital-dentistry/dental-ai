@@ -37,3 +37,26 @@ dental_ai ddh-view ios-teethseg-full v1 --split val --count 4
 ```
 
 데이터 구조는 `data/ios/README.md`에 있다.
+
+## 실험 기록 (MLflow)
+
+학습 스크립트는 `dental_ai.tracking.mlflow_run.MlflowRun`으로 MLflow에 기록한다. 환경 변수
+`MLFLOW_TRACKING_URI`가 있을 때만 기록하고, 없으면 아무것도 하지 않는다 (mlflow도 import하지 않는다).
+
+```python
+from dental_ai.tracking.mlflow_run import MlflowRun, flatten_metrics
+
+with MlflowRun("ddh-toothseg-<모델>", run_name=args.out.name) as run:   # MLFLOW_EXPERIMENT_NAME이 있으면 그 이름
+    run.log_params(vars(args), exclude={"out"})                        # 경로처럼 PC마다 다른 값은 뺀다
+    run.log_code(Path(__file__), modules=[ToothSegLoader])             # 코드 버전: SHA-256, git commit, 수정 diff
+    run.log_ddh_release(args.ddh_release)                              # 릴리스 이름과 manifest SHA-256
+    for ep in range(epochs):
+        ...
+        run.log_metrics({"val/score": score, **flatten_metrics(scored, "val")}, step=ep + 1)
+    run.log_checkpoint(args.out / "best.pt")                           # checkpoints/best.pt + 그 SHA-256 태그
+```
+
+`pip install "mlflow-skinny==<서버와 같은 버전>"`. 무엇이 남는지는 `mlflow_run.py`의 docstring에 있다.
+run을 열 때 `MLFLOW_ENABLE_PROXY_MULTIPART_UPLOAD`·`_DOWNLOAD`가 없으면 `false`로 둔다. 그래야 DDH 서버에서
+500 MB 넘는 체크포인트도 서버를 거쳐 올라간다.
+지금 쓰는 곳: PurePTv3 `train_toothseg.py`, segmentation3d `training/train.py`.
